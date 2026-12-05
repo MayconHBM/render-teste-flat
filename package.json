@@ -1,8 +1,8 @@
 {
-  "name": "render-teste-flat",
+  "name": "render-teste-full",
   "version": "1.0.0",
   "private": true,
-  "description": "Teste de render 3D flat (three.js Lambert) no GitHub Actions — 10 segundos, cena 'E se a Lua sumisse amanhã?'",
+  "description": "Teste de render 3D cheio (three.js com sombras, ink e DOF) no GitHub Actions — 10 segundos, cena 'E se a Lua sumisse amanhã?'",
   "type": "module",
   "scripts": {
     "render": "node render.mjs frames 0-299"

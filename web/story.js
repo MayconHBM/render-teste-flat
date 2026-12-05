@@ -28,7 +28,7 @@ const q = (x, n = 2) => Math.round(x * 10 ** n) / 10 ** n;
 
 // ---------- lights ----------
 export const LIGHTS = {
-  night: { az: 40, el: 35, sky: '#3a3f6b', ground: '#2a2438', hemi: 0.6, sun: '#cdd8ff', sunI: 1.2, fog: '#1c1e3a', fogNear: 60, fogFar: 700,
+  night: { az: 40, el: 35, sky: '#3a3f6b', ground: '#2a2438', hemi: 0.9, sun: '#cdd8ff', sunI: 1.2, fog: '#1c1e3a', fogNear: 60, fogFar: 700,
     skyTop: '#0b0e2a', skyHor: '#2c2a55', sunDisc: '#f4f0d8', sunSize: 0.004, sat: 1.05, gain: '#dfe4ff', waterDeep: '#16283e', waterShal: '#2c4a6e',
     glint: '#cfe0ff', vig: 0.3, shadowExt: 18 },
   nightDark: { az: 40, el: 35, sky: '#23264a', ground: '#1a1626', hemi: 0.4, sun: '#8a94c8', sunI: 0.7, fog: '#0e0f24', fogNear: 50, fogFar: 600,
@@ -181,12 +181,12 @@ const moonScale = (f) => {
 const moonActor = (f) => {
   const s = moonScale(f);
   if (s <= 0.01) return null;
-  return { key: 'moon', draw: moonDraw, x: -26, y: 11, z: -0.5, s, tint: '#ffffff', blob: false, shadow: false };
+  return { key: 'moon', draw: moonDraw, x: -26, y: 7.2, z: -0.5, s, tint: '#ffffff', blob: false, shadow: false };
 };
 const qmarkActor = (f) => {
   const S = shotAt(f);
   if (!((S.id === 'hook' && f >= 165) || S.id === 'empty')) return null;
-  return { key: 'qmark', draw: qmarkDraw, x: -26, y: 9, z: -0.5, s: 2.5, tint: '#ffffff', blob: false, shadow: false };
+  return { key: 'qmark', draw: qmarkDraw, x: -26, y: 7.2, z: -0.5, s: 2.5, tint: '#ffffff', blob: false, shadow: false };
 };
 
 export const actorsAt = (f, T) => {

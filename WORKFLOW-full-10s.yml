@@ -1,0 +1,81 @@
+# Render cheio 10s — teste GitHub Actions
+# CRIAR PELO NAVEGADOR em .github/workflows/render-full-10s.yml
+# na branch teste-full-10s do repo MayconHBM/render-teste-flat
+# (o arquivo de workflow e bloqueado via API/conector, 403)
+name: render-full-10s
+
+on:
+  push:
+    branches: [teste-full-10s]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Marcar início do job
+        run: |
+          date +%s > /tmp/job-start.txt
+          date -u +"Início do job: %Y-%m-%d %H:%M:%S UTC" | tee /tmp/job-start-human.txt
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Instalar Chromium do Playwright
+        run: npx playwright install chromium --with-deps
+
+      - name: Ver o runner (CPU/RAM)
+        run: |
+          nproc
+          free -h
+          node --version
+
+      - name: Renderizar 300 quadros (10s, 2 workers em paralelo)
+        run: |
+          date +%s > /tmp/render-start.txt
+          mkdir -p frames
+          RESUME= node render.mjs frames 0-149 1 0.96 > render-a.log 2>&1 &
+          PID_A=$!
+          RESUME= node render.mjs frames 150-299 1 0.96 > render-b.log 2>&1 &
+          PID_B=$!
+          wait $PID_A; STATUS_A=$?
+          wait $PID_B; STATUS_B=$?
+          date +%s > /tmp/render-end.txt
+          cat render-a.log render-b.log
+          echo "worker A exit=$STATUS_A worker B exit=$STATUS_B"
+          test "$STATUS_A" = "0"
+          test "$STATUS_B" = "0"
+
+      - name: Contar quadros e montar o MP4
+        run: |
+          ls frames | wc -l | tee frames-count.txt
+          test "$(ls frames/f*.jpg | wc -l)" = "300"
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          ffmpeg -y -loglevel error -framerate 30 -i frames/f%04d.jpg -c:v libx264 -pix_fmt yuv420p -r 30 previa-github-full-10s.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 previa-github-full-10s.mp4
+
+      - name: Relatório de tempo
+        run: |
+          python3 scripts/time-report.py
+          cat TIMING.md
+
+      - name: Subir artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: previa-full-10s
+          path: |
+            previa-github-full-10s.mp4
+            TIMING.md
+            render-a.log
+            render-b.log
+          retention-days: 7

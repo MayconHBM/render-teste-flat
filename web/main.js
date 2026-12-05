@@ -5,10 +5,9 @@ import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt
 
 const W = 1080, H = 1920;
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-renderer.shadowMap.enabled = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap; // FLAT: sombras desligadas
-const FLAT = true;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 
@@ -83,7 +82,7 @@ sky.userData.sky = true; scene.add(sky);
 
 // ---------- lights ----------
 const hemi = new THREE.HemisphereLight('#ffffff', '#ffffff', 1); scene.add(hemi);
-const sun = new THREE.DirectionalLight('#ffffff', 2); sun.castShadow = false; // FLAT
+const sun = new THREE.DirectionalLight('#ffffff', 2); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 2;
 scene.add(sun); scene.add(sun.target);
 scene.fog = new THREE.Fog('#ffffff', 40, 600);
@@ -220,7 +219,6 @@ for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1; if (s < 0) { rt(); rt()
 // rolling hills + mountains (far)
 for (let i = 0; i < 16; i++) { const a = rt() * Math.PI * 2, d = 160 + rt() * 160; const h = add(new THREE.SphereGeometry(40 + rt() * 40, 20, 10), i % 2 ? M.hill : M.hillFar, Math.cos(a) * d, -12, Math.sin(a) * d, world, { cast: false }); h.scale.y = 0.5 + rt() * 0.3; }
 for (let i = 0; i < 14; i++) { const a = rt() * Math.PI * 2, d = 520 + rt() * 200, hh = 120 + rt() * 120, r_ = 110 + rt() * 70; const g = new THREE.Group(); g.position.set(Math.cos(a) * d, -5, Math.sin(a) * d); world.add(g); add(new THREE.ConeGeometry(r_, hh, 16), M.mount, 0, hh / 2, 0, g, { cast: false }); add(new THREE.ConeGeometry(r_ * 0.3, hh * 0.3, 16), M.snow, 0, hh * 0.86, 0, g, { cast: false }); }
-
 
 // ---------- nuvens redondas, borda suave (sem base reta) ----------
 // Substitui T.fxCloud: só círculos sobrepostos, sem a elipse achatada
@@ -420,26 +418,6 @@ const swapForNd = (on) => {
   });
 };
 
-// ---------- FLAT: troca MeshToonMaterial por MeshBasicMaterial (cor chapada, sem luz/sombra) ----------
-function flattenScene() {
-  scene.traverse((o) => {
-    if (!o.isMesh) return;
-    const mats = Array.isArray(o.material) ? o.material : [o.material];
-    const flat = mats.map((m) => {
-      if (m && m.isMeshToonMaterial) {
-        return new THREE.MeshLambertMaterial({
-          map: m.map || null, color: m.color ? m.color.clone() : new THREE.Color('#ffffff'),
-          alphaTest: m.alphaTest || 0, side: m.side, transparent: !!m.transparent,
-        });
-      }
-      return m;
-    });
-    o.material = Array.isArray(o.material) ? flat : flat[0];
-    o.castShadow = false; o.receiveShadow = false;
-  });
-}
-flattenScene();
-
 window.renderFrame = (f) => {
   const S = shotAt(f), L = lightFor(S, f), C = camAt(f);
   applyLight(L, f);
@@ -451,7 +429,6 @@ window.renderFrame = (f) => {
   helmetState(W_.helmet);
   sky.position.copy(camera.position);
   for (const c of clouds) c.quaternion.copy(camera.quaternion);
-  if (FLAT) { renderer.setRenderTarget(null); renderer.render(scene, camera); return true; } // FLAT: 1 pass direto, sem ND/ink/DOF
   // pass A: colour
   renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
   // pass B: normal + depth

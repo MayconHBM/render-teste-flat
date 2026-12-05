@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Relatório de tempo do teste de render flat no GitHub Actions.
+"""Relatório de tempo do teste de render cheio no GitHub Actions.
 
 Lê os marcadores de tempo gravados pelo workflow e os logs dos workers,
 e escreve TIMING.md com o tempo total do job, o tempo só de render e a
@@ -47,7 +47,7 @@ def main():
     combined = render / frames if frames else 0
 
     lines = [
-        "# Tempo medido — render flat 10s no GitHub Actions",
+        "# Tempo medido — render cheio 10s no GitHub Actions",
         "",
         f"- Job total (checkout + setup + render + encode): **{fmt(total)}** ({total}s)",
         f"- Setup (checkout, Node, npm, Chromium): **{fmt(setup)}** ({setup}s)",
@@ -64,7 +64,7 @@ def main():
     lines.append("")
     lines.append("## Setup")
     lines.append("- Runner: ubuntu-latest (GitHub-hosted, repositório público = grátis)")
-    lines.append("- Cena: web/ (three.js flat Lambert, antialias, nuvens redondas com borda suave, montanhas 16 lados)")
+    lines.append("- Cena: web/ (three.js cheio (sombras, ND/ink, DOF), nuvens redondas com borda suave, montanhas 16 lados)")
     lines.append("- Sem voz, sem imagem generativa, sem custo.")
     open("TIMING.md", "w").write("\n".join(lines) + "\n")
 

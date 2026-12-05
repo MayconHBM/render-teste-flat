@@ -1,0 +1,13 @@
+{
+  "name": "render-teste-flat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Teste de render 3D flat (three.js Lambert) no GitHub Actions — 10 segundos, cena 'E se a Lua sumisse amanhã?'",
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs frames 0-299"
+  },
+  "dependencies": {
+    "playwright": "^1.65.2"
+  }
+}
